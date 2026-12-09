@@ -51,6 +51,8 @@
     button:disabled { opacity: .6; }
     .error { color: var(--error); }
     .ok { color: var(--ok); }
+    .aviso { background: #f3ecfb; border-left: 4px solid var(--primario); border-radius: 8px; padding: 8px 10px; font-size: .92rem; }
+    @media (prefers-color-scheme: dark) { .aviso { background: #2f2938; } }
     .fotos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .foto img { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; border: 1px solid var(--borde); margin-top: 6px; }
     .foto input[type=file] { display: none; }
@@ -143,12 +145,16 @@
     <div class="tarjeta">
       <h2>Fechas de ingreso y salida</h2>
       <div class="fila">
-        <div><label>Ingreso <span class="ayuda">(desde las 14 hs)</span></label><div id="fechaIngreso"></div></div>
+        <div><label>Ingreso <span class="ayuda">(de 14 a 20 hs)</span></label><div id="fechaIngreso"></div></div>
         <div><label>Salida <span class="ayuda">(hasta las 10 hs)</span></label><div id="fechaSalida"></div></div>
       </div>
       <p class="ayuda">Son las fechas que reservaste. Si no coinciden, avisanos por WhatsApp antes de enviar.</p>
+      <p class="aviso">🕑 El check-in es de <b>14 a 20 hs</b>. Si vas a llegar fuera de ese horario, avisanos antes:
+        el ingreso fuera de horario podría tener un costo adicional.</p>
       <label for="horaLlegada">Horario estimado de llegada</label>
       <input id="horaLlegada" type="time" value="14:00">
+      <p id="fueraDeHorario" class="aviso" hidden>Ese horario está fuera del check-in (14 a 20 hs). Coordinalo con
+        nosotros por WhatsApp: podría tener un costo adicional.</p>
       <p class="ayuda">📍 Edificio La Braña II, Av. 1 y Paseo 146, Villa Gesell.</p>
     </div>
 
@@ -207,6 +213,7 @@
         <li>– Uso exclusivamente turístico y de descanso.</li>
         <li>– Capacidad máxima: <span class="capacidad">4</span> personas (incluye menores).</li>
         <li>– No se permiten fiestas, reuniones numerosas ni música alta.</li>
+        <li>– Check-in de 14 a 20 hs (fuera de ese horario podría cobrarse un costo adicional). Check-out hasta las 10 hs.</li>
         <li>– Respetar horarios de descanso: 13 a 16 hs y 00 a 8 hs.</li>
         <li>– No fumar dentro del departamento ni en espacios comunes cerrados.</li>
         <li>– No arrojar nada por balcones/ventanas ni dejar basura en pasillos o escaleras.</li>
@@ -223,7 +230,7 @@
       <label class="check"><input type="checkbox" id="aceptaConvenio">
         <span>Declaro haber leído el Convenio de Hospedaje de Lavanda Suite y acepto sus condiciones y las normas de convivencia del edificio.</span></label>
       <label class="check"><input type="checkbox" id="aceptaHorarios">
-        <span>Me comprometo a respetar los horarios de descanso (13 a 16 hs y 0 a 8 hs) y los de ingreso (desde las 14 hs) y salida (hasta las 10 hs).</span></label>
+        <span>Me comprometo a respetar los horarios de descanso (13 a 16 hs y 0 a 8 hs) y los de ingreso (de 14 a 20 hs; fuera de ese horario podría cobrarse un costo adicional) y salida (hasta las 10 hs).</span></label>
       <label class="check"><input type="checkbox" id="aceptaDatosPersonales">
         <span>Autorizo el uso de mis datos personales únicamente para esta estadía y, si fuera necesario, para informarlos a la administración del consorcio (Ley 25.326).</span></label>
     </div>
@@ -319,6 +326,14 @@
   }
 
   $("vehiculo").addEventListener("change", () => { $("bloquePatente").hidden = $("vehiculo").value !== "si"; });
+
+  // Check-in de 14 a 20 hs: si elige otro horario, se le avisa que podría tener un costo adicional.
+  const revisarHorario = () => {
+    const hora = $("horaLlegada").value;
+    $("fueraDeHorario").hidden = !hora || (hora >= "14:00" && hora <= "20:00");
+  };
+  $("horaLlegada").addEventListener("input", revisarHorario);
+  $("horaLlegada").addEventListener("change", revisarHorario);
 
   $("formulario").addEventListener("submit", async (evento) => {
     evento.preventDefault();
